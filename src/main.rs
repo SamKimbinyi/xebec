@@ -1,7 +1,12 @@
+mod error;
+mod scanner;
+mod token;
+
+use crate::scanner::Scanner;
 use std::io;
+use std::io::Write;
 use std::process;
 use std::{env, fs};
-use std::io::Write;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -23,19 +28,18 @@ fn main() {
 
 fn run_prompt() {
     let mut line = String::new();
-    loop{
+    loop {
         print!("> ");
         io::stdout().flush().unwrap();
         line.clear();
 
-        let bytes_read =io::stdin().read_line(&mut line).unwrap();
+        let bytes_read = io::stdin().read_line(&mut line).unwrap();
 
-        if bytes_read == 0{
+        if bytes_read == 0 {
             break;
         }
 
         run(line.trim())
-
     }
 }
 
@@ -47,5 +51,9 @@ fn run_file(path: &str) -> Result<(), io::Error> {
 }
 
 fn run(source: &str) {
-    println!("{}",source)
+    let tokens = Scanner::new(source).scan_tokens();
+
+    for token in tokens {
+        println!("{:?}", token)
+    }
 }
